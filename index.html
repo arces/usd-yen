@@ -5,516 +5,472 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#007bff" />
     <link rel="manifest" href="manifest.json" />
-    <title>Currency Converter and Number Translator!</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 20px;
-        background-color: #f0f0f0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-      }
-      .converter {
-        width: 100%;
-        max-width: 600px;
-        padding: 20px;
-        background-color: #fff;
-        border-radius: 10px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-      }
-      h1 {
-        text-align: center;
-        color: #333;
-      }
-      input,
-      select,
-      button {
-        width: 100%;
-        padding: 15px;
-        margin: 10px 0;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        box-sizing: border-box;
-        font-size: 16px;
-      }
-      select {
-        appearance: none;
-        background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-        background-repeat: no-repeat;
-        background-position: right 15px top 50%;
-        background-size: 12px auto;
-      }
-      button {
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-        cursor: pointer;
-        transition: background-color 0.3s;
-      }
-      button:hover {
-        background-color: #0056b3;
-      }
-      .result {
-        margin-top: 20px;
-      }
-      .exchange-rate {
-        font-size: 1.2em;
-        font-weight: bold;
-        text-align: center;
-        margin-bottom: 20px;
-        color: #007bff;
-      }
-      .result p {
-        margin: 10px 0;
-        font-size: 16px;
-      }
-      .result p span:first-child {
-        font-weight: bold;
-        color: #333;
-      }
-
-      .container {
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-        min-height: 100vh;
-      }
-
-      .converter {
-        margin-right: 20px;
-      }
-
-      .accordion-container {
-        position: fixed;
-        right: -80%;
-        top: 0;
-        width: 80%;
-        height: 100%;
-        transition: right 0.3s ease-in-out;
-        background-color: #fff;
-        box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
-      }
-
-      .accordion-container.open {
-        right: 0;
-      }
-
-      .accordion-toggle {
-        position: absolute;
-        left: -40px;
-        top: 50%;
-        transform: translateY(-50%);
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-        padding: 10px;
-        cursor: pointer;
-        white-space: nowrap;
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
-        width: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .accordion-content {
-        height: 100%;
-        overflow-y: auto;
-        padding: 20px;
-      }
-
-      .number-chart {
-        width: 100%;
-        border-collapse: collapse;
-      }
-
-      .number-chart th,
-      .number-chart td {
-        border: 1px solid #ccc;
-        padding: 8px;
-        text-align: left;
-      }
-
-      .number-chart th {
-        background-color: #f0f0f0;
-        font-weight: bold;
-      }
-
-      @media (min-width: 768px) {
-        .accordion-container {
-          right: -50%;
-          width: 50%;
-        }
-      }
-
-      @media (max-width: 767px) {
-        body {
-          padding: 10px;
-        }
-        .converter {
-          padding: 15px;
-        }
-        h1 {
-          font-size: 24px;
-        }
-        input,
-        select,
-        button {
-          font-size: 14px;
-        }
-      }
-      @media (max-width: 480px) {
-        body {
-          padding: 10px;
-        }
-        .converter {
-          padding: 15px;
-        }
-        h1 {
-          font-size: 24px;
-        }
-        input,
-        select,
-        button {
-          font-size: 14px;
-        }
-      }
-    </style>
-    <script>
-      const japaneseNumbers = {
-        0: { kanji: "零", hiragana: "れい", romaji: "rei" },
-        1: { kanji: "一", hiragana: "いち", romaji: "ichi" },
-        2: { kanji: "二", hiragana: "に", romaji: "ni" },
-        3: { kanji: "三", hiragana: "さん", romaji: "san" },
-        4: { kanji: "四", hiragana: "よん", romaji: "yon" },
-        5: { kanji: "五", hiragana: "ご", romaji: "go" },
-        6: { kanji: "六", hiragana: "ろく", romaji: "roku" },
-        7: { kanji: "七", hiragana: "なな", romaji: "nana" },
-        8: { kanji: "八", hiragana: "はち", romaji: "hachi" },
-        9: { kanji: "九", hiragana: "きゅう", romaji: "kyū" },
-        10: { kanji: "十", hiragana: "じゅう", romaji: "jū" },
-        100: { kanji: "百", hiragana: "ひゃく", romaji: "hyaku" },
-        1000: { kanji: "千", hiragana: "せん", romaji: "sen" },
-        10000: { kanji: "万", hiragana: "まん", romaji: "man" },
-        100000000: { kanji: "億", hiragana: "おく", romaji: "oku" },
-        1000000000000: { kanji: "兆", hiragana: "ちょう", romaji: "chō" },
-        10000000000000000: { kanji: "京", hiragana: "けい", romaji: "kei" },
-      };
-
-      function convertToJapanese(num) {
-        const units = [
-          {
-            value: 10000000000000000,
-            kanji: "京",
-            hiragana: "けい",
-            romaji: "kei",
-          },
-          {
-            value: 1000000000000,
-            kanji: "兆",
-            hiragana: "ちょう",
-            romaji: "chō",
-          },
-          { value: 100000000, kanji: "億", hiragana: "おく", romaji: "oku" },
-          { value: 10000, kanji: "万", hiragana: "まん", romaji: "man" },
-          { value: 1000, kanji: "千", hiragana: "せん", romaji: "sen" },
-          { value: 100, kanji: "百", hiragana: "ひゃく", romaji: "hyaku" },
-          { value: 10, kanji: "十", hiragana: "じゅう", romaji: "jū" },
-        ];
-
-        if (num === 0) return japaneseNumbers["0"];
-
-        let result = { kanji: "", hiragana: "", romaji: "" };
-
-        for (const unit of units) {
-          const count = Math.floor(num / unit.value);
-          if (count > 0) {
-            if (count > 1) {
-              const countStr = count.toString();
-              if (japaneseNumbers[countStr]) {
-                result.kanji += japaneseNumbers[countStr].kanji;
-                result.hiragana += japaneseNumbers[countStr].hiragana;
-                result.romaji += japaneseNumbers[countStr].romaji + " ";
-              } else {
-                // Handle multi-digit numbers not in japaneseNumbers
-                for (let i = 0; i < countStr.length; i++) {
-                  const digit = japaneseNumbers[countStr[i]];
-                  result.kanji += digit.kanji;
-                  result.hiragana += digit.hiragana;
-                  result.romaji +=
-                    digit.romaji + (i < countStr.length - 1 ? " " : "");
-                }
-              }
-            }
-            result.kanji += unit.kanji;
-            result.hiragana += unit.hiragana;
-            result.romaji += unit.romaji + " ";
-            num %= unit.value;
-          }
-        }
-
-        if (num > 0) {
-          const numStr = num.toString();
-          if (japaneseNumbers[numStr]) {
-            result.kanji += japaneseNumbers[numStr].kanji;
-            result.hiragana += japaneseNumbers[numStr].hiragana;
-            result.romaji += japaneseNumbers[numStr].romaji;
-          } else {
-            // Handle remaining multi-digit numbers not in japaneseNumbers
-            for (let i = 0; i < numStr.length; i++) {
-              const digit = japaneseNumbers[numStr[i]];
-              result.kanji += digit.kanji;
-              result.hiragana += digit.hiragana;
-              result.romaji +=
-                digit.romaji + (i < numStr.length - 1 ? " " : "");
-            }
-          }
-        }
-
-        return result;
-      }
-
-      async function fetchExchangeRate() {
-        const storedRate = localStorage.getItem("exchangeRate");
-        const storedTime = localStorage.getItem("exchangeRateTime");
-        const oneHour = 1 * 60 * 60 * 1000;
-
-        if (
-          storedRate &&
-          storedTime &&
-          new Date().getTime() - new Date(storedTime).getTime() < oneHour
-        ) {
-          return JSON.parse(storedRate);
-        }
-
-        try {
-          const response = await fetch("https://djanes.xyz/exchangeRate.json");
-          if (!response.ok) {
-            throw new Error("Network response was not ok");
-          }
-          const data = await response.json();
-          if (data && data.rates && data.rates.JPY) {
-            localStorage.setItem("exchangeRate", JSON.stringify(data.rates));
-            localStorage.setItem("exchangeRateTime", new Date().toISOString());
-            return data.rates;
-          } else {
-            throw new Error("Invalid data format");
-          }
-        } catch (error) {
-          console.error("Failed to fetch exchange rate:", error);
-          // Use default value of 150
-          const defaultRate = { JPY: 150 };
-          localStorage.setItem("exchangeRate", JSON.stringify(defaultRate));
-          localStorage.setItem("exchangeRateTime", new Date().toISOString());
-          return defaultRate;
-        }
-      }
-
-      async function displayExchangeRate() {
-        const rateData = await fetchExchangeRate();
-        const exchangeRate = rateData.JPY;
-        document.getElementById(
-          "exchange-rate"
-        ).textContent = `1 USD = ${exchangeRate} JPY`;
-      }
-
-      function formatNumberWithCommas(number) {
-        return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-      }
-
-      function handleInput(event) {
-        const input = event.target;
-        const value = input.value.replace(/,/g, "");
-        if (!isNaN(value) && value !== "") {
-          input.value = formatNumberWithCommas(value);
-        }
-      }
-
-      async function convertCurrency() {
-        const amount = parseFloat(
-          document.getElementById("amount").value.replace(/,/g, "")
-        );
-        const mode = document.getElementById("mode").value;
-        let result, japanese;
-
-        if (mode === "currency") {
-          const rateData = await fetchExchangeRate();
-          const currency = document.getElementById("currency").value;
-
-          if (currency === "usd") {
-            result = Math.ceil(amount * rateData.JPY);
-          } else {
-            result = amount / rateData.JPY;
-          }
-
-          document.getElementById("result").textContent =
-            formatNumberWithCommas(result.toFixed(2));
-        } else {
-          result = amount;
-          document.getElementById("result").textContent =
-            formatNumberWithCommas(result);
-        }
-
-        // Convert the result to Japanese for both currency and number modes
-        japanese = convertToJapanese(Math.floor(result));
-
-        document.getElementById("kanji").textContent = japanese.kanji;
-        document.getElementById("hiragana").textContent = japanese.hiragana;
-        document.getElementById("romaji").textContent = japanese.romaji;
-      }
-
-      function updateUI() {
-        const mode = document.getElementById("mode").value;
-        const currencyOptions = document.getElementById("currency-options");
-        const exchangeRateDisplay = document.getElementById("exchange-rate");
-
-        if (mode === "currency") {
-          currencyOptions.style.display = "block";
-          exchangeRateDisplay.style.display = "block";
-          displayExchangeRate();
-        } else {
-          currencyOptions.style.display = "none";
-          exchangeRateDisplay.style.display = "none";
-        }
-      }
-
-      function toggleAccordion() {
-        const accordionContainer = document.querySelector(
-          ".accordion-container"
-        );
-        accordionContainer.classList.toggle("open");
-      }
-
-      window.onload = function () {
-        displayExchangeRate();
-        updateUI();
-
-        // Add event listeners for accordion toggle
-        const accordionToggle = document.querySelector(".accordion-toggle");
-        accordionToggle.addEventListener("click", toggleAccordion);
-      };
-    </script>
+    <title>Currency Converter & Japanese Number Translator</title>
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="converter">
-        <h1>Currency Converter and Number Translator</h1>
-        <div class="exchange-rate" id="exchange-rate"></div>
-        <select id="mode" onchange="updateUI()">
-          <option value="currency">Currency Conversion</option>
-          <option value="number">Number Translation</option>
-        </select>
-        <input
-          type="text"
-          id="amount"
-          placeholder="Enter amount"
-          required
-          oninput="handleInput(event)"
-        />
-        <div id="currency-options">
-          <select id="currency">
-            <option value="usd">USD to JPY</option>
-            <option value="jpy">JPY to USD</option>
-          </select>
+    <div class="app-container">
+      <!-- Header with theme toggle -->
+      <header class="app-header">
+        <h1>円 Currency & Numbers</h1>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-label="Toggle dark mode"
+        >
+          <span class="theme-icon sun">☀️</span>
+          <span class="theme-icon moon">🌙</span>
+        </button>
+      </header>
+
+      <!-- Exchange rate display -->
+      <div class="exchange-rate-banner" id="exchange-rate-banner">
+        <span class="rate-label">Live Rate:</span>
+        <span class="rate-value" id="exchange-rate">Loading...</span>
+      </div>
+
+      <!-- Tab Navigation -->
+      <nav class="tab-nav" role="tablist">
+        <button
+          class="tab-btn active"
+          data-tab="currency"
+          role="tab"
+          aria-selected="true"
+        >
+          💱 Currency
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="number"
+          role="tab"
+          aria-selected="false"
+        >
+          🔢 Number
+        </button>
+        <button
+          class="tab-btn"
+          data-tab="kanji-input"
+          role="tab"
+          aria-selected="false"
+        >
+          漢 Kanji Input
+        </button>
+      </nav>
+
+      <!-- Tab Content -->
+      <main class="tab-content">
+        <!-- Currency Conversion Tab -->
+        <section class="tab-panel active" id="currency-panel" role="tabpanel">
+          <div class="input-group">
+            <div class="currency-toggle">
+              <button class="currency-btn active" data-direction="usd-jpy">
+                USD → JPY
+              </button>
+              <button class="currency-btn" data-direction="jpy-usd">
+                JPY → USD
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <span class="input-prefix" id="currency-prefix">$</span>
+              <input
+                type="text"
+                id="currency-amount"
+                placeholder="Enter amount"
+                inputmode="decimal"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Number Translation Tab -->
+        <section class="tab-panel" id="number-panel" role="tabpanel">
+          <div class="input-group">
+            <div class="input-wrapper">
+              <span class="input-prefix">#</span>
+              <input
+                type="text"
+                id="number-amount"
+                placeholder="Enter a number"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Kanji Input Tab -->
+        <section class="tab-panel" id="kanji-input-panel" role="tabpanel">
+          <div class="kanji-input-display">
+            <div class="kanji-preview" id="kanji-preview">
+              <span class="kanji-text" id="kanji-input-text">—</span>
+              <span class="kanji-number" id="kanji-input-number"></span>
+            </div>
+            <div class="kanji-actions">
+              <button
+                class="action-btn"
+                id="kanji-backspace"
+                aria-label="Backspace"
+              >
+                ⌫
+              </button>
+              <button class="action-btn" id="kanji-clear" aria-label="Clear">
+                C
+              </button>
+            </div>
+          </div>
+          <div class="kanji-keypad" id="kanji-keypad">
+            <div class="keypad-row digits">
+              <button class="kanji-key" data-kanji="一" data-type="digit">
+                一<span>1</span>
+              </button>
+              <button class="kanji-key" data-kanji="二" data-type="digit">
+                二<span>2</span>
+              </button>
+              <button class="kanji-key" data-kanji="三" data-type="digit">
+                三<span>3</span>
+              </button>
+              <button class="kanji-key" data-kanji="四" data-type="digit">
+                四<span>4</span>
+              </button>
+              <button class="kanji-key" data-kanji="五" data-type="digit">
+                五<span>5</span>
+              </button>
+              <button class="kanji-key" data-kanji="六" data-type="digit">
+                六<span>6</span>
+              </button>
+              <button class="kanji-key" data-kanji="七" data-type="digit">
+                七<span>7</span>
+              </button>
+              <button class="kanji-key" data-kanji="八" data-type="digit">
+                八<span>8</span>
+              </button>
+              <button class="kanji-key" data-kanji="九" data-type="digit">
+                九<span>9</span>
+              </button>
+            </div>
+            <div class="keypad-row units">
+              <button
+                class="kanji-key"
+                data-kanji="十"
+                data-type="unit"
+                data-value="10"
+              >
+                十<span>10</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="百"
+                data-type="unit"
+                data-value="100"
+              >
+                百<span>100</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="千"
+                data-type="unit"
+                data-value="1000"
+              >
+                千<span>1K</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="万"
+                data-type="unit"
+                data-value="10000"
+              >
+                万<span>10K</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="億"
+                data-type="unit"
+                data-value="100000000"
+              >
+                億<span>100M</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="兆"
+                data-type="unit"
+                data-value="1000000000000"
+              >
+                兆<span>1T</span>
+              </button>
+              <button
+                class="kanji-key"
+                data-kanji="京"
+                data-type="unit"
+                data-value="10000000000000000"
+              >
+                京<span>10Q</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Results Section -->
+      <section class="results-section" id="results-section">
+        <div class="result-card main-result">
+          <span class="result-label">Result</span>
+          <span class="result-value" id="result-value">—</span>
+          <button
+            class="copy-btn"
+            data-copy="result-value"
+            aria-label="Copy result"
+          >
+            📋
+          </button>
         </div>
-        <button onclick="convertCurrency()">Convert</button>
-        <div class="result">
-          <p><span>Result:</span> <span id="result"></span></p>
-          <p><span>Kanji:</span> <span id="kanji"></span></p>
-          <p><span>Hiragana:</span> <span id="hiragana"></span></p>
-          <p><span>Romaji:</span> <span id="romaji"></span></p>
+        <div class="result-card">
+          <span class="result-label">Kanji 漢字</span>
+          <span class="result-value japanese" id="result-kanji">—</span>
+          <button
+            class="copy-btn"
+            data-copy="result-kanji"
+            aria-label="Copy kanji"
+          >
+            📋
+          </button>
+        </div>
+        <div class="result-card">
+          <span class="result-label">Hiragana ひらがな</span>
+          <span class="result-value japanese" id="result-hiragana">—</span>
+          <button
+            class="copy-btn"
+            data-copy="result-hiragana"
+            aria-label="Copy hiragana"
+          >
+            📋
+          </button>
+        </div>
+        <div class="result-card">
+          <span class="result-label">Romaji</span>
+          <span class="result-value" id="result-romaji">—</span>
+          <button
+            class="copy-btn"
+            data-copy="result-romaji"
+            aria-label="Copy romaji"
+          >
+            📋
+          </button>
+        </div>
+      </section>
+
+      <!-- Chart Button -->
+      <button
+        class="chart-fab"
+        id="chart-fab"
+        aria-label="Open Japanese number chart"
+      >
+        📊
+      </button>
+
+      <!-- Number Chart Modal -->
+      <div class="modal-overlay" id="chart-modal">
+        <div class="modal-content">
+          <header class="modal-header">
+            <h2>Japanese Number Chart</h2>
+            <button class="modal-close" id="modal-close" aria-label="Close">
+              &times;
+            </button>
+          </header>
+          <div class="modal-body">
+            <div class="chart-section">
+              <h3>Basic Numbers</h3>
+              <table class="number-chart">
+                <thead>
+                  <tr>
+                    <th>Number</th>
+                    <th>Kanji</th>
+                    <th>Hiragana</th>
+                    <th>Romaji</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>0</td>
+                    <td>零</td>
+                    <td>れい</td>
+                    <td>rei</td>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td>一</td>
+                    <td>いち</td>
+                    <td>ichi</td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>二</td>
+                    <td>に</td>
+                    <td>ni</td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>三</td>
+                    <td>さん</td>
+                    <td>san</td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>四</td>
+                    <td>よん</td>
+                    <td>yon</td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td>五</td>
+                    <td>ご</td>
+                    <td>go</td>
+                  </tr>
+                  <tr>
+                    <td>6</td>
+                    <td>六</td>
+                    <td>ろく</td>
+                    <td>roku</td>
+                  </tr>
+                  <tr>
+                    <td>7</td>
+                    <td>七</td>
+                    <td>なな</td>
+                    <td>nana</td>
+                  </tr>
+                  <tr>
+                    <td>8</td>
+                    <td>八</td>
+                    <td>はち</td>
+                    <td>hachi</td>
+                  </tr>
+                  <tr>
+                    <td>9</td>
+                    <td>九</td>
+                    <td>きゅう</td>
+                    <td>kyū</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="chart-section">
+              <h3>Units</h3>
+              <table class="number-chart">
+                <thead>
+                  <tr>
+                    <th>Number</th>
+                    <th>Kanji</th>
+                    <th>Hiragana</th>
+                    <th>Romaji</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>10</td>
+                    <td>十</td>
+                    <td>じゅう</td>
+                    <td>jū</td>
+                  </tr>
+                  <tr>
+                    <td>100</td>
+                    <td>百</td>
+                    <td>ひゃく</td>
+                    <td>hyaku</td>
+                  </tr>
+                  <tr>
+                    <td>1,000</td>
+                    <td>千</td>
+                    <td>せん</td>
+                    <td>sen</td>
+                  </tr>
+                  <tr>
+                    <td>10,000</td>
+                    <td>万</td>
+                    <td>まん</td>
+                    <td>man</td>
+                  </tr>
+                  <tr>
+                    <td>100,000,000</td>
+                    <td>億</td>
+                    <td>おく</td>
+                    <td>oku</td>
+                  </tr>
+                  <tr>
+                    <td>1,000,000,000,000</td>
+                    <td>兆</td>
+                    <td>ちょう</td>
+                    <td>chō</td>
+                  </tr>
+                  <tr>
+                    <td>10,000,000,000,000,000</td>
+                    <td>京</td>
+                    <td>けい</td>
+                    <td>kei</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="chart-section">
+              <h3>Special Readings (Rendaku)</h3>
+              <table class="number-chart special">
+                <thead>
+                  <tr>
+                    <th>Number</th>
+                    <th>Kanji</th>
+                    <th>Hiragana</th>
+                    <th>Romaji</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>300</td>
+                    <td>三百</td>
+                    <td>さん<strong>び</strong>ゃく</td>
+                    <td>san<strong>b</strong>yaku</td>
+                  </tr>
+                  <tr>
+                    <td>600</td>
+                    <td>六百</td>
+                    <td>ろっ<strong>ぴ</strong>ゃく</td>
+                    <td>ro<strong>pp</strong>yaku</td>
+                  </tr>
+                  <tr>
+                    <td>800</td>
+                    <td>八百</td>
+                    <td>はっ<strong>ぴ</strong>ゃく</td>
+                    <td>ha<strong>pp</strong>yaku</td>
+                  </tr>
+                  <tr>
+                    <td>3,000</td>
+                    <td>三千</td>
+                    <td>さん<strong>ぜ</strong>ん</td>
+                    <td>san<strong>z</strong>en</td>
+                  </tr>
+                  <tr>
+                    <td>8,000</td>
+                    <td>八千</td>
+                    <td>はっ<strong>せ</strong>ん</td>
+                    <td>ha<strong>ss</strong>en</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="accordion-container">
-        <button class="accordion-toggle">Japanese Number Chart</button>
-        <div class="accordion-content">
-          <table class="number-chart">
-            <thead>
-              <tr>
-                <th>Kanji</th>
-                <th>Hiragana</th>
-                <th>English</th>
-                <th>Number</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>零</td>
-                <td>れい</td>
-                <td>Zero</td>
-                <td>0</td>
-              </tr>
-              <tr>
-                <td>一</td>
-                <td>いち</td>
-                <td>One</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>十</td>
-                <td>じゅう</td>
-                <td>Ten</td>
-                <td>10</td>
-              </tr>
-              <tr>
-                <td>百</td>
-                <td>ひゃく</td>
-                <td>Hundred</td>
-                <td>100</td>
-              </tr>
-              <tr>
-                <td>千</td>
-                <td>せん</td>
-                <td>Thousand</td>
-                <td>1,000</td>
-              </tr>
-              <tr>
-                <td>万</td>
-                <td>まん</td>
-                <td>Ten Thousand</td>
-                <td>10,000</td>
-              </tr>
-              <tr>
-                <td>億</td>
-                <td>おく</td>
-                <td>Hundred Million</td>
-                <td>100,000,000</td>
-              </tr>
-              <tr>
-                <td>兆</td>
-                <td>ちょう</td>
-                <td>Trillion</td>
-                <td>1,000,000,000,000</td>
-              </tr>
-              <tr>
-                <td>京</td>
-                <td>けい</td>
-                <td>Quadrillion</td>
-                <td>10,000,000,000,000,000</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+
+      <!-- Toast Notification -->
+      <div class="toast" id="toast">Copied!</div>
     </div>
+
+    <script src="app.js"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker
-            .register("/currency-app/service-worker.js") // Updated path
+            .register("/currency-app/service-worker.js")
             .then((registration) => {
-              console.log(
-                "Service Worker registered successfully:",
-                registration.scope
-              );
+              console.log("Service Worker registered:", registration.scope);
             })
             .catch((error) => {
               console.log("Service Worker registration failed:", error);
