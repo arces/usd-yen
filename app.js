@@ -540,6 +540,42 @@ function updateExchangeRateDisplay() {
   }
 }
 
+// Manual refresh when user taps the exchange rate banner
+async function manualRefreshRate() {
+  const banner = document.getElementById("exchange-rate-banner");
+  const rateEl = document.getElementById("exchange-rate");
+  
+  // Prevent multiple simultaneous refreshes
+  if (banner.classList.contains("loading")) {
+    return;
+  }
+  
+  // Add loading state
+  banner.classList.add("loading");
+  rateEl.textContent = "Updating...";
+  
+  try {
+    // Force refresh from server
+    const newRates = await fetchExchangeRate(true);
+    
+    if (newRates && newRates.JPY) {
+      exchangeRates = newRates;
+      updateExchangeRateDisplay();
+      showToast("Rate updated!");
+    } else {
+      showToast("Could not update rate");
+    }
+  } catch (error) {
+    console.error("[Rates] Manual refresh failed:", error);
+    showToast("Update failed");
+    // Restore previous rate display
+    updateExchangeRateDisplay();
+  } finally {
+    // Remove loading state
+    banner.classList.remove("loading");
+  }
+}
+
 // Check if rates need refreshing and update if stale
 async function checkAndRefreshRates() {
   const storedTime = localStorage.getItem("exchangeRateTime");
@@ -914,6 +950,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   
   // Start periodic rate refresh
   startRateRefreshInterval();
+
+  // Manual rate refresh on tap/click
+  document
+    .getElementById("exchange-rate-banner")
+    .addEventListener("click", manualRefreshRate);
 
   // Theme toggle
   document

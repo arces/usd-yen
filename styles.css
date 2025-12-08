@@ -179,19 +179,80 @@ body {
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   background: var(--accent-light);
+  border: none;
   border-radius: var(--radius-md);
   margin-bottom: var(--space-md);
   font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  width: 100%;
+}
+
+.exchange-rate-banner:hover {
+  background: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.exchange-rate-banner:hover .rate-label,
+.exchange-rate-banner:hover .rate-value {
+  color: white;
+}
+
+.exchange-rate-banner:hover .rate-refresh {
+  opacity: 1;
+  color: white;
+}
+
+.exchange-rate-banner:active {
+  transform: translateY(0);
 }
 
 .rate-label {
   color: var(--text-secondary);
+  transition: color var(--transition-fast);
 }
 
 .rate-value {
   font-weight: 600;
   color: var(--accent);
   font-family: var(--font-mono);
+  transition: color var(--transition-fast);
+}
+
+.rate-refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--space-xs);
+  opacity: 0.5;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+  color: var(--accent);
+}
+
+.refresh-icon {
+  font-size: 1rem;
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+/* Spinning animation when loading */
+.exchange-rate-banner.loading .refresh-icon {
+  animation: spin 1s linear infinite;
+}
+
+.exchange-rate-banner.loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ========================================

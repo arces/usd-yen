@@ -23,11 +23,14 @@
         </button>
       </header>
 
-      <!-- Exchange rate display -->
-      <div class="exchange-rate-banner" id="exchange-rate-banner">
+      <!-- Exchange rate display (tap to refresh) -->
+      <button class="exchange-rate-banner" id="exchange-rate-banner" aria-label="Tap to refresh exchange rate">
         <span class="rate-label">Live Rate:</span>
         <span class="rate-value" id="exchange-rate">Loading...</span>
-      </div>
+        <span class="rate-refresh" id="rate-refresh">
+          <span class="refresh-icon">↻</span>
+        </span>
+      </button>
 
       <!-- Tab Navigation -->
       <nav class="tab-nav" role="tablist">
