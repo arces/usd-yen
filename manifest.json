@@ -1,19 +1,20 @@
 {
-  "name": "Currency Converter and Translator",
-  "short_name": "Currency App",
+  "name": "Yen & Dollars",
+  "short_name": "Yen & Dollars",
   "description": "Convert currencies and translate numbers to Japanese",
-  "start_url": "/currency-app/index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#007bff",
+  "background_color": "#f4f1eb",
+  "theme_color": "#f4f1eb",
   "icons": [
       {
-          "src": "/currency-app/icon-192x192.png",
+          "src": "icon-192x192.png",
           "sizes": "192x192",
           "type": "image/png"
       },
       {
-          "src": "/currency-app/icon-512x512.png",
+          "src": "icon-512x512.png",
           "sizes": "512x512",
           "type": "image/png"
       }

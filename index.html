@@ -1,485 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#007bff" />
-    <link rel="manifest" href="manifest.json" />
-    <title>Currency Converter & Japanese Number Translator</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="app-container">
-      <!-- Header with theme toggle -->
-      <header class="app-header">
-        <h1>円 Currency & Numbers</h1>
-        <button
-          class="theme-toggle"
-          id="theme-toggle"
-          aria-label="Toggle dark mode"
-        >
-          <span class="theme-icon sun">☀️</span>
-          <span class="theme-icon moon">🌙</span>
-        </button>
-      </header>
-
-      <!-- Exchange rate display (tap to refresh) -->
-      <button class="exchange-rate-banner" id="exchange-rate-banner" aria-label="Tap to refresh exchange rate">
-        <span class="rate-label">Live Rate:</span>
-        <span class="rate-value" id="exchange-rate">Loading...</span>
-        <span class="rate-refresh" id="rate-refresh">
-          <span class="refresh-icon">↻</span>
-        </span>
-      </button>
-
-      <!-- Tab Navigation -->
-      <nav class="tab-nav" role="tablist">
-        <button
-          class="tab-btn active"
-          data-tab="currency"
-          role="tab"
-          aria-selected="true"
-        >
-          💱 Currency
-        </button>
-        <button
-          class="tab-btn"
-          data-tab="number"
-          role="tab"
-          aria-selected="false"
-        >
-          🔢 Number
-        </button>
-        <button
-          class="tab-btn"
-          data-tab="kanji-input"
-          role="tab"
-          aria-selected="false"
-        >
-          漢 Kanji Input
-        </button>
-      </nav>
-
-      <!-- Tab Content -->
-      <main class="tab-content">
-        <!-- Currency Conversion Tab -->
-        <section class="tab-panel active" id="currency-panel" role="tabpanel">
-          <div class="input-group">
-            <div class="currency-toggle">
-              <button class="currency-btn active" data-direction="usd-jpy">
-                USD → JPY
-              </button>
-              <button class="currency-btn" data-direction="jpy-usd">
-                JPY → USD
-              </button>
-            </div>
-            <div class="input-wrapper">
-              <span class="input-prefix" id="currency-prefix">$</span>
-              <input
-                type="text"
-                id="currency-amount"
-                placeholder="Enter amount"
-                inputmode="decimal"
-                autocomplete="off"
-              />
-            </div>
-          </div>
-        </section>
-
-        <!-- Number Translation Tab -->
-        <section class="tab-panel" id="number-panel" role="tabpanel">
-          <div class="input-group">
-            <div class="input-wrapper">
-              <span class="input-prefix">#</span>
-              <input
-                type="text"
-                id="number-amount"
-                placeholder="Enter a number"
-                inputmode="numeric"
-                autocomplete="off"
-              />
-            </div>
-          </div>
-        </section>
-
-        <!-- Kanji Input Tab -->
-        <section class="tab-panel" id="kanji-input-panel" role="tabpanel">
-          <div class="kanji-input-display">
-            <div class="kanji-preview" id="kanji-preview">
-              <span class="kanji-text" id="kanji-input-text">—</span>
-              <span class="kanji-number" id="kanji-input-number"></span>
-            </div>
-            <div class="kanji-actions">
-              <button
-                class="action-btn"
-                id="kanji-backspace"
-                aria-label="Backspace"
-              >
-                ⌫
-              </button>
-              <button class="action-btn" id="kanji-clear" aria-label="Clear">
-                C
-              </button>
-            </div>
-          </div>
-          <div class="kanji-keypad" id="kanji-keypad">
-            <div class="keypad-row digits">
-              <button class="kanji-key" data-kanji="一" data-type="digit">
-                一<span>1</span>
-              </button>
-              <button class="kanji-key" data-kanji="二" data-type="digit">
-                二<span>2</span>
-              </button>
-              <button class="kanji-key" data-kanji="三" data-type="digit">
-                三<span>3</span>
-              </button>
-              <button class="kanji-key" data-kanji="四" data-type="digit">
-                四<span>4</span>
-              </button>
-              <button class="kanji-key" data-kanji="五" data-type="digit">
-                五<span>5</span>
-              </button>
-              <button class="kanji-key" data-kanji="六" data-type="digit">
-                六<span>6</span>
-              </button>
-              <button class="kanji-key" data-kanji="七" data-type="digit">
-                七<span>7</span>
-              </button>
-              <button class="kanji-key" data-kanji="八" data-type="digit">
-                八<span>8</span>
-              </button>
-              <button class="kanji-key" data-kanji="九" data-type="digit">
-                九<span>9</span>
-              </button>
-            </div>
-            <div class="keypad-row units">
-              <button
-                class="kanji-key"
-                data-kanji="十"
-                data-type="unit"
-                data-value="10"
-              >
-                十<span>10</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="百"
-                data-type="unit"
-                data-value="100"
-              >
-                百<span>100</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="千"
-                data-type="unit"
-                data-value="1000"
-              >
-                千<span>1K</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="万"
-                data-type="unit"
-                data-value="10000"
-              >
-                万<span>10K</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="億"
-                data-type="unit"
-                data-value="100000000"
-              >
-                億<span>100M</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="兆"
-                data-type="unit"
-                data-value="1000000000000"
-              >
-                兆<span>1T</span>
-              </button>
-              <button
-                class="kanji-key"
-                data-kanji="京"
-                data-type="unit"
-                data-value="10000000000000000"
-              >
-                京<span>10Q</span>
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <!-- Results Section -->
-      <section class="results-section" id="results-section">
-        <div class="result-card main-result">
-          <span class="result-label">Result</span>
-          <span class="result-value" id="result-value">—</span>
-          <button
-            class="copy-btn"
-            data-copy="result-value"
-            aria-label="Copy result"
-          >
-            📋
-          </button>
-        </div>
-        <div class="result-card">
-          <span class="result-label">Kanji 漢字</span>
-          <span class="result-value japanese" id="result-kanji">—</span>
-          <button
-            class="copy-btn"
-            data-copy="result-kanji"
-            aria-label="Copy kanji"
-          >
-            📋
-          </button>
-        </div>
-        <div class="result-card">
-          <span class="result-label">Hiragana ひらがな</span>
-          <span class="result-value japanese" id="result-hiragana">—</span>
-          <button
-            class="copy-btn"
-            data-copy="result-hiragana"
-            aria-label="Copy hiragana"
-          >
-            📋
-          </button>
-        </div>
-        <div class="result-card">
-          <span class="result-label">Romaji</span>
-          <span class="result-value" id="result-romaji">—</span>
-          <button
-            class="copy-btn"
-            data-copy="result-romaji"
-            aria-label="Copy romaji"
-          >
-            📋
-          </button>
-        </div>
-      </section>
-
-      <!-- Chart Button -->
-      <button
-        class="chart-fab"
-        id="chart-fab"
-        aria-label="Open Japanese number chart"
-      >
-        📊
-      </button>
-
-      <!-- Number Chart Modal -->
-      <div class="modal-overlay" id="chart-modal">
-        <div class="modal-content">
-          <header class="modal-header">
-            <h2>Japanese Number Chart</h2>
-            <button class="modal-close" id="modal-close" aria-label="Close">
-              &times;
-            </button>
-          </header>
-          <div class="modal-body">
-            <div class="chart-section">
-              <h3>Basic Numbers</h3>
-              <table class="number-chart">
-                <thead>
-                  <tr>
-                    <th>Number</th>
-                    <th>Kanji</th>
-                    <th>Hiragana</th>
-                    <th>Romaji</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>0</td>
-                    <td>零</td>
-                    <td>れい</td>
-                    <td>rei</td>
-                  </tr>
-                  <tr>
-                    <td>1</td>
-                    <td>一</td>
-                    <td>いち</td>
-                    <td>ichi</td>
-                  </tr>
-                  <tr>
-                    <td>2</td>
-                    <td>二</td>
-                    <td>に</td>
-                    <td>ni</td>
-                  </tr>
-                  <tr>
-                    <td>3</td>
-                    <td>三</td>
-                    <td>さん</td>
-                    <td>san</td>
-                  </tr>
-                  <tr>
-                    <td>4</td>
-                    <td>四</td>
-                    <td>よん</td>
-                    <td>yon</td>
-                  </tr>
-                  <tr>
-                    <td>5</td>
-                    <td>五</td>
-                    <td>ご</td>
-                    <td>go</td>
-                  </tr>
-                  <tr>
-                    <td>6</td>
-                    <td>六</td>
-                    <td>ろく</td>
-                    <td>roku</td>
-                  </tr>
-                  <tr>
-                    <td>7</td>
-                    <td>七</td>
-                    <td>なな</td>
-                    <td>nana</td>
-                  </tr>
-                  <tr>
-                    <td>8</td>
-                    <td>八</td>
-                    <td>はち</td>
-                    <td>hachi</td>
-                  </tr>
-                  <tr>
-                    <td>9</td>
-                    <td>九</td>
-                    <td>きゅう</td>
-                    <td>kyū</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="chart-section">
-              <h3>Units</h3>
-              <table class="number-chart">
-                <thead>
-                  <tr>
-                    <th>Number</th>
-                    <th>Kanji</th>
-                    <th>Hiragana</th>
-                    <th>Romaji</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>10</td>
-                    <td>十</td>
-                    <td>じゅう</td>
-                    <td>jū</td>
-                  </tr>
-                  <tr>
-                    <td>100</td>
-                    <td>百</td>
-                    <td>ひゃく</td>
-                    <td>hyaku</td>
-                  </tr>
-                  <tr>
-                    <td>1,000</td>
-                    <td>千</td>
-                    <td>せん</td>
-                    <td>sen</td>
-                  </tr>
-                  <tr>
-                    <td>10,000</td>
-                    <td>万</td>
-                    <td>まん</td>
-                    <td>man</td>
-                  </tr>
-                  <tr>
-                    <td>100,000,000</td>
-                    <td>億</td>
-                    <td>おく</td>
-                    <td>oku</td>
-                  </tr>
-                  <tr>
-                    <td>1,000,000,000,000</td>
-                    <td>兆</td>
-                    <td>ちょう</td>
-                    <td>chō</td>
-                  </tr>
-                  <tr>
-                    <td>10,000,000,000,000,000</td>
-                    <td>京</td>
-                    <td>けい</td>
-                    <td>kei</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="chart-section">
-              <h3>Special Readings (Rendaku)</h3>
-              <table class="number-chart special">
-                <thead>
-                  <tr>
-                    <th>Number</th>
-                    <th>Kanji</th>
-                    <th>Hiragana</th>
-                    <th>Romaji</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>300</td>
-                    <td>三百</td>
-                    <td>さん<strong>び</strong>ゃく</td>
-                    <td>san<strong>b</strong>yaku</td>
-                  </tr>
-                  <tr>
-                    <td>600</td>
-                    <td>六百</td>
-                    <td>ろっ<strong>ぴ</strong>ゃく</td>
-                    <td>ro<strong>pp</strong>yaku</td>
-                  </tr>
-                  <tr>
-                    <td>800</td>
-                    <td>八百</td>
-                    <td>はっ<strong>ぴ</strong>ゃく</td>
-                    <td>ha<strong>pp</strong>yaku</td>
-                  </tr>
-                  <tr>
-                    <td>3,000</td>
-                    <td>三千</td>
-                    <td>さん<strong>ぜ</strong>ん</td>
-                    <td>san<strong>z</strong>en</td>
-                  </tr>
-                  <tr>
-                    <td>8,000</td>
-                    <td>八千</td>
-                    <td>はっ<strong>せ</strong>ん</td>
-                    <td>ha<strong>ss</strong>en</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1eb">
+  <meta name="description" content="A simple USD and yen converter with Japanese number notation and pronunciation.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192x192.png">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Yen & Dollars — Currency and Japanese numbers</title>
+  <script src="numbers.js" defer></script>
+  <script src="rates.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <a class="wordmark" href="./" aria-label="Yen and Dollars home"><span class="brand-symbol" aria-hidden="true">円</span><span>Yen <i>&</i> Dollars</span></a>
+      <button class="text-button" id="theme-toggle" type="button" aria-label="Switch to dark theme">Dark mode</button>
+    </header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">USD / JPY</p>
+        <h1>Currency & Japanese numbers.</h1>
+        <p>Convert dollars and yen. See how the amount is written and read in Japanese.</p>
       </div>
-
-      <!-- Toast Notification -->
-      <div class="toast" id="toast">Copied!</div>
-    </div>
-
-    <script src="app.js"></script>
-    <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("/currency-app/service-worker.js")
-            .then((registration) => {
-              console.log("Service Worker registered:", registration.scope);
-            })
-            .catch((error) => {
-              console.log("Service Worker registration failed:", error);
-            });
-        });
-      }
-    </script>
-  </body>
+      <div class="calculator">
+        <section class="entry-section" aria-label="Amount entry">
+          <nav class="tab-nav" role="tablist" aria-label="Calculator mode">
+            <button type="button" class="tab-btn" id="currency-tab" data-tab="currency" role="tab" aria-selected="true" aria-controls="currency-panel">Currency</button>
+            <button type="button" class="tab-btn" id="number-tab" data-tab="number" role="tab" aria-selected="false" aria-controls="number-panel" tabindex="-1">Numbers</button>
+            <button type="button" class="tab-btn" id="kanji-input-tab" data-tab="kanji-input" role="tab" aria-selected="false" aria-controls="kanji-input-panel" tabindex="-1">Japanese input</button>
+          </nav>
+          <section class="tab-panel" id="currency-panel" role="tabpanel" aria-labelledby="currency-tab">
+            <div class="field-heading"><label for="currency-amount" id="currency-label">Amount in US dollars</label><button type="button" class="text-button clear-button" data-clear="currency-amount">Clear</button></div>
+            <div class="currency-toggle" aria-label="Conversion direction">
+              <button type="button" class="currency-btn" data-direction="usd-jpy" aria-pressed="true">USD <span aria-hidden="true">→</span> JPY</button>
+              <button type="button" class="currency-btn" data-direction="jpy-usd" aria-pressed="false">JPY <span aria-hidden="true">→</span> USD</button>
+            </div>
+            <div class="input-wrapper"><span class="input-prefix" id="currency-prefix" aria-hidden="true">$</span><input type="text" id="currency-amount" placeholder="0.00" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="256" aria-describedby="currency-hint currency-error"></div>
+            <p class="input-hint" id="currency-hint">Enter an amount. Both 1250 and １，２５０ work.</p>
+            <p class="input-error" id="currency-error" role="status"></p>
+            <div class="examples" id="currency-examples"><span>Try</span><button type="button" data-example="100" data-target="currency-amount">100</button><button type="button" data-example="1250.50" data-target="currency-amount">1,250.50</button></div>
+          </section>
+          <section class="tab-panel" id="number-panel" role="tabpanel" aria-labelledby="number-tab" hidden>
+            <div class="field-heading"><label for="number-amount">Number to read in Japanese</label><button type="button" class="text-button clear-button" data-clear="number-amount">Clear</button></div>
+            <div class="input-wrapper"><input type="text" id="number-amount" placeholder="e.g. 12345678" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="256" aria-describedby="number-hint number-error"></div>
+            <p class="input-hint" id="number-hint">Digits, full-width digits, and Japanese units all work.</p>
+            <p class="input-error" id="number-error" role="status"></p>
+            <div class="examples"><span>Try</span><button type="button" data-example="300" data-target="number-amount">300</button><button type="button" data-example="12345678" data-target="number-amount">12,345,678</button><button type="button" data-example="1兆" data-target="number-amount">1兆</button></div>
+          </section>
+          <section class="tab-panel" id="kanji-input-panel" role="tabpanel" aria-labelledby="kanji-input-tab" hidden>
+            <div class="field-heading"><label for="japanese-amount">Japanese amount <span lang="ja">金額</span></label><button type="button" class="text-button clear-button" data-clear="japanese-amount">Clear</button></div>
+            <div class="input-wrapper japanese-entry"><input type="text" id="japanese-amount" placeholder="e.g. 1億2500万" autocomplete="off" spellcheck="false" maxlength="256" aria-describedby="japanese-hint japanese-error"><span class="input-suffix" aria-hidden="true" lang="ja">円</span></div>
+            <p class="input-hint" id="japanese-hint">Type or paste a price, or use the keys below. Digits and kanji can be mixed.</p>
+            <p class="input-error" id="japanese-error" role="status"></p>
+            <div class="examples"><span>Try</span><button type="button" data-example="2500万" data-target="japanese-amount">2500万</button><button type="button" data-example="1億2500万" data-target="japanese-amount">1億2500万</button><button type="button" data-example="三千万円" data-target="japanese-amount">三千万円</button></div>
+            <div class="keypad-top"><span>Number keys <span lang="ja">数字</span></span><div class="keypad-actions"><button type="button" class="text-button" id="keypad-style" aria-pressed="false">Use kanji digits</button><button type="button" class="text-button" id="kanji-backspace" aria-label="Delete before cursor">⌫</button></div></div>
+            <div class="number-keypad" aria-label="Japanese number keypad">
+              <div class="digit-keys">
+                <button type="button" class="number-key" data-digit="7">7</button><button type="button" class="number-key" data-digit="8">8</button><button type="button" class="number-key" data-digit="9">9</button>
+                <button type="button" class="number-key" data-digit="4">4</button><button type="button" class="number-key" data-digit="5">5</button><button type="button" class="number-key" data-digit="6">6</button>
+                <button type="button" class="number-key" data-digit="1">1</button><button type="button" class="number-key" data-digit="2">2</button><button type="button" class="number-key" data-digit="3">3</button>
+                <button type="button" class="number-key" data-digit="0">0</button><button type="button" class="number-key" data-insert=".">.</button><button type="button" class="number-key" data-clear="japanese-amount">C</button>
+              </div>
+              <div class="unit-keys">
+                <button type="button" class="number-key" data-insert="万"><b lang="ja">万</b><small>10,000</small></button>
+                <button type="button" class="number-key" data-insert="億"><b lang="ja">億</b><small>100 million</small></button>
+                <button type="button" class="number-key" data-insert="兆"><b lang="ja">兆</b><small>1 trillion</small></button>
+                <button type="button" class="number-key" data-insert="京"><b lang="ja">京</b><small>10 quadrillion</small></button>
+              </div>
+            </div>
+            <div class="small-unit-keys"><span>Smaller units</span><button type="button" class="number-key" data-insert="千" lang="ja">千</button><button type="button" class="number-key" data-insert="百" lang="ja">百</button><button type="button" class="number-key" data-insert="十" lang="ja">十</button></div>
+          </section>
+          <div class="rate-panel"><div class="rate-line"><span id="exchange-rate">Fetching exchange rate…</span><button type="button" class="text-button" id="refresh-rate" aria-label="Refresh exchange rate">↻ Refresh</button></div><p id="rate-status" role="status">Checking the latest available rate.</p></div>
+        </section>
+        <section class="results-section" aria-label="Conversion and Japanese reading">
+          <div class="main-result"><div class="result-heading"><span class="eyebrow" id="result-label">Equivalent in Japanese yen</span><button type="button" class="copy-btn" data-copy="result-value" aria-label="Copy converted amount" disabled>Copy</button></div><p id="result-value">—</p><p id="result-note">Enter an amount to get started.</p></div>
+          <div class="reading-heading"><h2 id="reading-title">The yen amount, in Japanese</h2><span lang="ja">日本語</span></div>
+          <div class="reading-row everyday-row"><div class="result-heading"><span>Everyday notation <span lang="ja">数字＋単位</span></span><button type="button" class="copy-btn" data-copy="result-mixed" aria-label="Copy everyday Japanese notation" disabled>Copy</button></div><p class="japanese" id="result-mixed" lang="ja">—</p></div>
+          <div class="reading-row"><div class="result-heading"><span>Kanji <span lang="ja">漢数字</span></span><button type="button" class="copy-btn" data-copy="result-kanji" aria-label="Copy kanji" disabled>Copy</button></div><p class="japanese" id="result-kanji" lang="ja">—</p></div>
+          <div class="reading-row"><div class="result-heading"><span>Reading <span lang="ja">読み方</span></span><button type="button" class="copy-btn" data-copy="result-hiragana" aria-label="Copy Japanese reading" disabled>Copy</button></div><p class="japanese" id="result-hiragana" lang="ja">—</p></div>
+          <div class="reading-row"><div class="result-heading"><span>Pronunciation <span>Romaji</span></span><button type="button" class="copy-btn" data-copy="result-romaji" aria-label="Copy pronunciation" disabled>Copy</button></div><p id="result-romaji">—</p></div>
+        </section>
+      </div>
+      <details class="number-guide" id="number-guide"><summary>A quick guide to Japanese numbers <span aria-hidden="true">＋</span></summary><div class="guide-content"><p>For everyday prices, digits are useful: <span lang="ja">1,250円</span>. Larger amounts often combine digits with units: <span lang="ja">2500万円</span> means 25,000,000 yen. Full-width <span lang="ja">１２３</span> and half-width <span>123</span> digits mean the same thing.</p><p>Japanese large-number units go up in groups of four digits. After <span lang="ja">万</span> or <span lang="ja">億</span>, you can start another group: <span lang="ja">1億2500万</span> = 125,000,000.</p><div class="guide-table-wrapper"><table><caption>Number units and common sound changes</caption><thead><tr><th>Number</th><th>Japanese</th><th>Reading</th><th>Pronunciation</th></tr></thead><tbody id="number-chart-body"></tbody></table></div><p>Use the reading as a pronunciation aid. In currency mode, yen is rounded to the nearest whole yen and USD to the nearest cent. These are indicative conversions; fees are not included.</p></div></details>
+    </main>
+    <footer><span>USD / JPY · Numbers through 京</span><span>Indicative rates · Fees not included</span></footer>
+  </div>
+  <p id="result-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="update-banner" class="update-banner" hidden><span>A new version is ready.</span><button type="button" id="update-btn">Reload</button><button type="button" id="dismiss-update" aria-label="Dismiss update notice">×</button></div>
+</body>
 </html>

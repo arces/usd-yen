@@ -1,0 +1,8 @@
+{
+  "name": "yen-and-dollars",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A static USD/JPY converter and Japanese number reader",
+  "scripts": { "test": "node --test tests/*.test.cjs", "check": "node --check numbers.js && node --check rates.js && node --check app.js && node --check service-worker.js" },
+  "engines": { "node": ">=20" }
+}
